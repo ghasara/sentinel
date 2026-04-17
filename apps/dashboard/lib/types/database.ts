@@ -150,6 +150,30 @@ export interface Database {
           created_at: string;
         };
       };
+      billing_subscriptions: {
+        Row: {
+          id: string;
+          organization_id: string;
+          stripe_customer_id: string | null;
+          stripe_subscription_id: string | null;
+          plan: 'starter' | 'team' | 'enterprise';
+          status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete';
+          current_period_start: string | null;
+          current_period_end: string | null;
+          canceled_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+      };
+      usage_counters: {
+        Row: {
+          organization_id: string;
+          day: string;
+          sessions_count: number;
+          signals_count: number;
+          updated_at: string;
+        };
+      };
     };
     Functions: {
       make_id: {
