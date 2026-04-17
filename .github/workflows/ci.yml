@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  typescript:
+    name: TypeScript (lint + typecheck + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  rust:
+    name: Rust helper
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned to match apps/helper/rust-toolchain.toml — reproducible-build
+      # principle. Bump both files together.
+      - uses: dtolnay/rust-toolchain@1.90.0
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/helper
+
+      - name: fmt
+        working-directory: apps/helper
+        run: cargo fmt --check
+
+      - name: clippy
+        working-directory: apps/helper
+        run: cargo clippy -- -D warnings
+
+      - name: build
+        working-directory: apps/helper
+        run: cargo build --release
+
+      - name: test
+        working-directory: apps/helper
+        run: cargo test
+
+      # Phase 3: add the forbidden-symbols check here.
+      # - name: check no screen-content APIs linked
+      #   run: ./scripts/check-forbidden-symbols.sh target/release/sentinel-helper
+
+  secrets-scan:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+
+  supabase-migrations:
+    name: Supabase migrations dry-run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start local Supabase
+        run: supabase start
+      - name: Reset (applies all migrations)
+        run: supabase db reset --yes

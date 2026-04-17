@@ -1,0 +1,29 @@
+# Sentinel code ownership.
+#
+# Every PR requires review from the owner(s) of the paths it touches.
+# Swap placeholders for GitHub teams (e.g. @sentinel/backend) as they form.
+
+# Default owner for anything not otherwise matched.
+*                     @akash
+
+# Native helper — Rust, security-critical, code-signed releases.
+/apps/helper/         @akash
+
+# Supabase schema, RLS policies, Edge Functions.
+/supabase/            @akash
+
+# Web surfaces.
+/apps/dashboard/      @akash
+/apps/marketing/      @akash
+
+# Shared packages consumed by multiple apps.
+/packages/            @akash
+
+# Out-of-Supabase services.
+/services/            @akash
+
+# Documentation — ADRs and product/architecture docs.
+/docs/                @akash
+
+# CI, release, and repo automation.
+/.github/             @akash

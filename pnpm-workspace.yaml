@@ -1,0 +1,4 @@
+packages:
+  - 'apps/marketing'
+  - 'apps/dashboard'
+  - 'packages/*'

@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design tokens live in @sentinel/ui/tokens. Reference those via the shared
+ * Tailwind config in Phase 4 (see docs/brand.md §8). This file is a Phase 0
+ * placeholder. */

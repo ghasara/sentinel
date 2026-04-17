@@ -1,0 +1,62 @@
+[package]
+name = "sentinel-helper"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.90"
+license = "Apache-2.0"
+description = "Sentinel interview integrity helper. Candidate-installed; collects OS-level signals during authenticated interview sessions."
+repository = "https://github.com/sentinel/helper"
+publish = false
+
+[[bin]]
+name = "sentinel-helper"
+path = "src/main.rs"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.37", features = ["full"] }
+
+# HTTP
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Cryptography
+ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+rand_core = { version = "0.6", features = ["std"] }
+
+# IDs
+ulid = "1.1"
+
+# Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Errors
+anyhow = "1"
+thiserror = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Platform-specific
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+core-graphics = "0.24"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.56", features = [
+    "Win32_Foundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Media_Audio",
+] }
+
+[profile.release]
+# Optimize for size (helper distribution budget: 5 MB)
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

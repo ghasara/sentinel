@@ -1,0 +1,2 @@
+# Migrations are created in Phase 1 per docs/development-plan.md.
+# Naming: timestamp_description.sql, e.g. 20260417_000001_organizations.sql

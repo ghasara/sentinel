@@ -1,0 +1,39 @@
+# Lefthook pre-commit hooks for Sentinel.
+# Installed automatically by `pnpm install` via the root `prepare` script.
+# Docs: https://lefthook.dev/
+
+pre-commit:
+  parallel: true
+  commands:
+    gitleaks:
+      # Scan staged diff for leaked secrets. CI also runs a full-history scan.
+      run: gitleaks protect --staged --redact --no-banner
+      # Skip if gitleaks isn't installed locally — CI is the backstop.
+      # Devs should install via `brew install gitleaks` (macOS) or the release binary.
+      fail_text: 'gitleaks not installed — run `brew install gitleaks` or see https://github.com/gitleaks/gitleaks'
+
+    prettier:
+      glob: '*.{ts,tsx,js,jsx,mjs,cjs,json,md,mdx,yml,yaml,css}'
+      run: pnpm exec prettier --write {staged_files} && git add {staged_files}
+
+    cargo-fmt:
+      root: 'apps/helper/'
+      glob: '*.rs'
+      # Skip silently if cargo isn't on PATH (contributors touching only
+      # TS/docs don't need a Rust toolchain). CI enforces fmt authoritatively.
+      run: |
+        if command -v cargo >/dev/null 2>&1; then
+          cargo fmt --manifest-path apps/helper/Cargo.toml --
+        else
+          echo "cargo not on PATH — skipping cargo fmt (CI will enforce)"
+        fi
+
+commit-msg:
+  commands:
+    conventional-commits:
+      # Enforce Conventional Commits — see CLAUDE.md#conventions.
+      # Regex accepts: feat, fix, chore, docs, style, refactor, perf, test, build, ci, revert
+      # Optional scope in parens, optional ! for breaking, subject required.
+      run: |
+        grep -qE '^(feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(\([a-z0-9._-]+\))?!?: .+' {1} \
+          || { echo "Commit message must follow Conventional Commits (feat:, fix:, chore:, ...)"; exit 1; }

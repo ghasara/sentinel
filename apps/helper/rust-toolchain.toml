@@ -1,0 +1,6 @@
+[toolchain]
+# Pinned to 1.90.0: gives headroom above transitive MSRVs (icu_* requires 1.86,
+# base64ct requires edition2024 / 1.85). 1.90 is ~6 months old and widely tested.
+# Minimum supported Rust version (MSRV) is also declared in apps/helper/Cargo.toml.
+channel = "1.90.0"
+components = ["rustfmt", "clippy"]

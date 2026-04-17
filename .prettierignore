@@ -1,0 +1,17 @@
+# Prettier can't parse GitHub Actions template expressions (`${{ ... }}`)
+# inside inline flow maps. Author the workflows by hand; CI yamllint can
+# take over the formatting burden if we need it.
+.github/workflows/
+
+# Generated files — don't touch.
+pnpm-lock.yaml
+apps/helper/Cargo.lock
+apps/helper/target/
+
+# Nothing Prettier understands in these trees.
+node_modules/
+.next/
+.turbo/
+dist/
+build/
+coverage/
