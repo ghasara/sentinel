@@ -77,6 +77,20 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
 
+  cargo-audit:
+    name: cargo audit (helper)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.90.0
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: apps/helper }
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      - name: Audit
+        working-directory: apps/helper
+        run: cargo audit --deny warnings
+
   supabase-migrations:
     name: Supabase migrations dry-run
     runs-on: ubuntu-latest

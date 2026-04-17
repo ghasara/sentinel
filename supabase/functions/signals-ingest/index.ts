@@ -16,6 +16,8 @@ import { serviceClient } from '../_shared/db.ts';
 import { bearerFrom, verifyHelperJwt } from '../_shared/jwt.ts';
 import { verifyEnvelopeSignature, pubkeyFingerprint } from '../_shared/signature.ts';
 import { validateEnvelope } from '../_shared/schema.ts';
+import { log } from '../_shared/log.ts';
+import { tryConsume } from '../_shared/rate_limit.ts';
 
 type Body = {
   session_id: string;
@@ -59,6 +61,13 @@ Deno.serve(async (req) => {
   // Bind the body's session_id to the JWT's sub — prevents cross-session replay.
   if (body.session_id !== claims.sub) {
     return error('forbidden', 'session_id mismatch vs JWT sub', 403);
+  }
+
+  // Per-session rate limit. 30 requests / 60s burst capacity matches the
+  // helper's 2s collect + 10s heartbeat cadence with a wide margin.
+  if (!tryConsume(`signals-ingest:${body.session_id}`, { capacity: 30, refillPerSec: 0.5 })) {
+    log.warn('rate_limited', { session_id: body.session_id });
+    return error('rate_limited', 'per-session rate limit', 429);
   }
 
   const v = validateEnvelope(body);
@@ -122,5 +131,10 @@ Deno.serve(async (req) => {
     inserted++;
   }
 
+  log.info('signals_accepted', {
+    session_id: body.session_id,
+    batch: body.signals.length,
+    inserted,
+  });
   return json({ accepted: body.signals.length, inserted }, 202);
 });
