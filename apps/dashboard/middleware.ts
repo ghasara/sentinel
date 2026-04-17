@@ -32,9 +32,16 @@ export async function middleware(request: NextRequest) {
     },
   );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // If Supabase is unreachable in local dev (e.g. `supabase start` hasn't
+  // been run), treat that as "no user" and fall through to the login redirect
+  // rather than 500-ing the whole dashboard.
+  let user: { id: string } | null = null;
+  try {
+    const res = await supabase.auth.getUser();
+    user = res.data.user ?? null;
+  } catch {
+    user = null;
+  }
 
   // Protect the dashboard. Everything under /(dashboard) requires a session;
   // unauth users get bounced to /login. The (auth) group is always allowed.

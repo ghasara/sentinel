@@ -7,6 +7,7 @@
 //!     and AudioDeviceCreateIOProcIDWithBlock enumeration.
 //!   - `custom_url_scheme` via LSCopyAllHandlersForURLScheme iteration.
 //!   - `virtual_audio_device_active` via `kAudioHardwarePropertyDevices`.
+//!
 //! These require Sentinel-internal engineering time to calibrate false-positive
 //! thresholds before enabling them server-side; the collector file layout is
 //! in place so they can land incrementally without disturbing the MVP path.
