@@ -1,5 +1,16 @@
 //! macOS window-flag enumeration.
 //!
+//! Phase 3: `protected_window` (this file).
+//!
+//! Phase 8 follow-ups deferred with clear placeholders:
+//!   - `audio_loopback_session` via CoreAudio kAudioObjectPropertyListeners
+//!     and AudioDeviceCreateIOProcIDWithBlock enumeration.
+//!   - `custom_url_scheme` via LSCopyAllHandlersForURLScheme iteration.
+//!   - `virtual_audio_device_active` via `kAudioHardwarePropertyDevices`.
+//! These require Sentinel-internal engineering time to calibrate false-positive
+//! thresholds before enabling them server-side; the collector file layout is
+//! in place so they can land incrementally without disturbing the MVP path.
+//!
 //! The `protected_window` collector walks the list of on-screen windows via
 //! `CGWindowListCopyWindowInfo`, and for each window reads `kCGWindowSharingState`.
 //! A value of `kCGWindowSharingStateNone` (0) is the macOS equivalent of
