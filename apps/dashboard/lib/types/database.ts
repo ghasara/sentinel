@@ -54,6 +54,11 @@ export interface Database {
           metadata: Record<string, unknown>;
           created_at: string;
         };
+        Insert: Partial<Database['public']['Tables']['sessions']['Row']> & {
+          id: string;
+          organization_id: string;
+        };
+        Update: Partial<Database['public']['Tables']['sessions']['Row']>;
       };
       signals: {
         Row: {
@@ -83,6 +88,73 @@ export interface Database {
           new_score: number;
           created_at: string;
         };
+      };
+      appeals: {
+        Row: {
+          id: string;
+          session_id: string;
+          organization_id: string;
+          signal_id: string | null;
+          candidate_explanation: string;
+          attachments: unknown[];
+          submitted_at: string;
+          resolution: 'granted' | 'denied' | null;
+          resolved_by: string | null;
+          resolved_at: string | null;
+          resolution_notes: string | null;
+        };
+        Insert: Partial<Database['public']['Tables']['appeals']['Row']> & {
+          id: string;
+          session_id: string;
+          organization_id: string;
+          candidate_explanation: string;
+        };
+        Update: Partial<Database['public']['Tables']['appeals']['Row']>;
+      };
+      reviews: {
+        Row: {
+          id: string;
+          session_id: string;
+          organization_id: string;
+          reviewer_id: string;
+          decision: 'confirmed' | 'false_positive' | 'inconclusive';
+          notes: string | null;
+          decided_at: string;
+        };
+        Insert: Omit<Database['public']['Tables']['reviews']['Row'], 'decided_at'> & {
+          decided_at?: string;
+        };
+      };
+      manifests: {
+        Row: {
+          id: string;
+          version: number;
+          body: Record<string, unknown>;
+          signature: Uint8Array | null;
+          signing_keyid: string | null;
+          status: 'proposed' | 'approved' | 'published' | 'superseded' | 'revoked';
+          proposed_by: string | null;
+          proposed_at: string;
+          approved_by: string[];
+          published_at: string | null;
+          rationale: string | null;
+        };
+      };
+      calendar_integrations: {
+        Row: {
+          id: string;
+          organization_id: string;
+          provider: 'google' | 'microsoft' | 'apple';
+          last_sync_at: string | null;
+          sync_cursor: string | null;
+          created_at: string;
+        };
+      };
+    };
+    Functions: {
+      make_id: {
+        Args: { prefix: string };
+        Returns: string;
       };
     };
   };

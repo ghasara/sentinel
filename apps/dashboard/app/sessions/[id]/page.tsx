@@ -3,6 +3,7 @@ import { createServerSupabaseClient } from '../../../lib/supabase/server';
 import { ScorePill } from '../../_components/score-pill';
 import { EvidenceView } from '../../_components/evidence-view';
 import { SessionDetailRealtime } from './_realtime';
+import { ReviewerDecision } from './_reviewer-decision';
 
 export const dynamic = 'force-dynamic';
 
@@ -131,6 +132,8 @@ export default async function SessionDetailPage({ params }: { params: Params }) 
           </ol>
         )}
       </section>
+
+      <ReviewerDecision sessionId={params.id} />
 
       <SessionDetailRealtime sessionId={params.id} />
     </div>
