@@ -13,7 +13,10 @@ export const signalEnvelopeSchema = {
   additionalProperties: false,
   required: ['session_id', 'agent_time', 'signals', 'sig'],
   properties: {
-    session_id: { type: 'string', pattern: '^sess_[A-Z0-9]{26}$' },
+    // CHAR(30) IDs: 'sess_' (5) + 10–25 chars of entropy. Accepts both ULIDs
+    // (base32 Crockford, 26 upper chars — too long; truncated at the DB) and
+    // the hex suffixes produced by public.make_id() (24 hex chars).
+    session_id: { type: 'string', pattern: '^sess_[A-Za-z0-9_-]{10,30}$' },
     agent_time: { type: 'string', format: 'date-time' },
     signals: {
       type: 'array',
@@ -28,7 +31,7 @@ export const signalEnvelopeSchema = {
       additionalProperties: false,
       required: ['id', 'kind', 'severity', 'first_seen', 'last_seen', 'evidence', 'dedup_key'],
       properties: {
-        id: { type: 'string', pattern: '^sig_[A-Z0-9]{26}$' },
+        id: { type: 'string', pattern: '^sig_[A-Za-z0-9_-]{10,30}$' },
         kind: {
           enum: [
             'protected_window',

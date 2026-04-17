@@ -1,19 +1,36 @@
 // Edge Function: heartbeat
 //
 // POST /functions/v1/heartbeat
+//   Authorization: Bearer <helper_jwt>
 //
-// Liveness ping from the helper. Updates session.last_heartbeat_at; absence
-// of heartbeats transitions session to 'inactive' via pg_cron.
-//
-// Phase 2 target.
+// Updates session_heartbeats.last_at. The pg_cron job transitions sessions
+// to 'inactive' if no heartbeat arrives within 60s.
 
-import { corsHeaders } from '../_shared/cors.ts';
+import { handleOptions, json, error } from '../_shared/http.ts';
+import { serviceClient } from '../_shared/db.ts';
+import { bearerFrom, verifyHelperJwt } from '../_shared/jwt.ts';
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
+  const opts = handleOptions(req);
+  if (opts) return opts;
+  if (req.method !== 'POST') return error('bad_request', 'POST only', 405);
 
-  return new Response(
-    JSON.stringify({ error: { code: 'not_implemented', message: 'Phase 2 scaffold' } }),
-    { status: 501, headers: { ...corsHeaders, 'content-type': 'application/json' } },
-  );
+  const token = bearerFrom(req);
+  if (!token) return error('unauthorized', 'missing Bearer helper JWT', 401);
+
+  let claims;
+  try {
+    claims = await verifyHelperJwt(token);
+  } catch {
+    return error('unauthorized', 'invalid helper JWT', 401);
+  }
+
+  const sb = serviceClient();
+
+  const { error: upErr } = await sb
+    .from('session_heartbeats')
+    .upsert({ session_id: claims.sub, last_at: new Date().toISOString() });
+  if (upErr) return error('internal', upErr.message, 500);
+
+  return json({ ok: true });
 });
