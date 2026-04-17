@@ -1,9 +1,9 @@
-//! Windows signal collection.
-//!
-//! Phase 8 scope:
-//!   - `protected_window` via `EnumWindows` + `GetWindowDisplayAffinity`.
-//!   - `audio_loopback_session` via WASAPI `IAudioSessionManager2`.
-//!   - `denylisted_bundle_present` via process enumeration.
-//!   - `custom_url_scheme` via registry walk.
-//!
-//! Phase 0 scaffold — no collectors yet.
+//! Windows signal collection. Stub for Phase 8.
+
+use crate::protocol::Signal;
+
+pub fn collect() -> anyhow::Result<Vec<Signal>> {
+    // Phase 8: EnumWindows + GetWindowDisplayAffinity for protected_window,
+    // WASAPI for audio_loopback_session, registry for custom_url_scheme.
+    Ok(Vec::new())
+}

@@ -63,9 +63,10 @@ jobs:
         working-directory: apps/helper
         run: cargo test
 
-      # Phase 3: add the forbidden-symbols check here.
-      # - name: check no screen-content APIs linked
-      #   run: ./scripts/check-forbidden-symbols.sh target/release/sentinel-helper
+      # Product principle #1: no screen-content APIs linked into the helper.
+      - name: check no forbidden symbols
+        if: runner.os != 'Windows'
+        run: ./scripts/check-forbidden-symbols.sh apps/helper/target/release/sentinel-helper
 
   secrets-scan:
     name: Gitleaks
