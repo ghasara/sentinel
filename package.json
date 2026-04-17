@@ -20,12 +20,16 @@
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:reset": "supabase db reset",
-    "supabase:functions:serve": "supabase functions serve"
+    "supabase:functions:serve": "supabase functions serve",
+    "supabase:rls-test": "psql postgres://postgres:postgres@localhost:54322/postgres -v ON_ERROR_STOP=1 -f supabase/tests/rls_test.sql",
+    "seed:auth": "tsx scripts/seed-auth.ts"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.43.0",
     "lefthook": "^1.6.0",
-    "turbo": "^2.0.0",
     "prettier": "^3.2.0",
+    "tsx": "^4.7.0",
+    "turbo": "^2.0.0",
     "typescript": "^5.4.0"
   }
 }
